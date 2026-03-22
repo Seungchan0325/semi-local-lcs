@@ -64,6 +64,40 @@ void unit_monge_multiply(int s, int e, int dep)
     return;
 }
 
+vector<int> make_seaweed(vector<int> ra)
+{
+    if(ra.size() == 1) return {0};
+    int n = ra.size();
+    int m = n/2;
+
+    vector<int> l, r, li, ri;
+    for(int i = 0; i < n; i++) {
+        if(ra[i] < m) l.push_back(ra[i]), li.push_back(i);
+        else r.push_back(ra[i]-m), ri.push_back(i);
+    }
+
+    auto s1 = make_seaweed(l);
+    auto s2 = make_seaweed(r);
+
+    vector<int> p1(n, -1), p2(n, -1), chk1(n), chk2(n);
+    for(int i = 0; i < ri.size(); i++) p1[ri[i]] = ri[i], chk1[ri[i]] = 1;
+    for(int i = 0; i < li.size(); i++) p2[li[i]] = li[i], chk2[li[i]] = 1;
+    for(int i = 0; i < s1.size(); i++) {
+        if(s1[i] >= 0) {
+            p1[li[i]] = li[s1[i]];
+            chk1[li[s1[i]]] = 1;
+        }
+    }
+    for(int i = 0; i < s2.size(); i++) {
+        if(s2[i] >= 0) {
+            p2[ri[i]] = ri[s2[i]];
+            chk2[ri[s2[i]]] = 1;
+        }
+    }
+
+    
+}
+
 int main()
 {
     ios_base::sync_with_stdio(false); cin.tie(NULL);
