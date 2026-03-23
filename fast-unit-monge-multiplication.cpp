@@ -16,19 +16,19 @@ void unit_monge_multiply(int s, int e, int dep)
     }
 
     int m = (s+e)/2;
-    auto split = [](int a[], int ai[][MAXN], int tmp[], int s, int e, int dep) {
+    auto split = [](int a[], int ai[], int tmp[], int s, int e) {
         int m = (s + e) / 2;
         int p = s, q = m;
         for(int i = s; i < e; i++) {
             tmp[i] = a[i];
-            if(a[i] < m) ai[dep][p++] = i;
-            else ai[dep][q++] = i;
+            if(a[i] < m) ai[p++] = i;
+            else ai[q++] = i;
         }
-        for(int i = s; i < e; i++) a[i] = tmp[ai[dep][i]];
+        for(int i = s; i < e; i++) a[i] = tmp[ai[i]];
     };
 
-    split(a, ai, tmp, s, e, dep);
-    split(rb, bi, tmp, s, e, dep);
+    split(a, ai[dep], tmp, s, e);
+    split(rb, bi[dep], tmp, s, e);
 
     unit_monge_multiply(s, m, dep+1);
     unit_monge_multiply(m, e, dep+1);
@@ -64,9 +64,57 @@ void unit_monge_multiply(int s, int e, int dep)
     return;
 }
 
+vector<int> sub_perm_unit_monge_multiply(vector<int> pa, vector<int> pb)
+{
+    int n = pa.size();
+    int p;
+    vector<int> rpa(n, -1), rpb(n, -1), v(n, -1);;
+    for(int i = 0; i < n; i++) {
+        if(pa[i] >= 0) rpa[pa[i]] = i;
+    }
+    p = 0;
+    for(int i = 0; i < n; i++) {
+        if(rpa[i] < 0) a[p++] = i;
+    }
+    for(int i = 0; i < n; i++) {
+        if(pa[i] >= 0) a[p++] = pa[i];
+    }
+
+    for(int i = 0; i < n; i++) {
+        if(pb[i] >= 0) rpb[pb[i]] = i;
+    }
+    p = 0;
+    for(int i = 0; i < n; i++) {
+        if(rpb[i] >= 0) {
+            rb[p] = rpb[i];
+            v[p] = i;
+            p++;
+        }
+    }
+    for(int i = 0; i < n; i++) {
+        if(pb[i] < 0) {
+            rb[p] = i;
+            v[p] = -1;
+            p++;
+        }
+    }
+
+    unit_monge_multiply(0, n, 0);
+
+    p = n-1;
+    vector<int> pc(n, -1);
+    for(int i = n-1; i >= 0; i--) {
+        if(pa[i] >= 0) {
+            pc[i] = v[c[p--]];
+        }
+    }
+
+    return pc;
+}
+
 vector<int> make_seaweed(vector<int> ra)
 {
-    if(ra.size() == 1) return {0};
+    if(ra.size() == 1) return {-1};
     int n = ra.size();
     int m = n/2;
 
@@ -79,37 +127,26 @@ vector<int> make_seaweed(vector<int> ra)
     auto s1 = make_seaweed(l);
     auto s2 = make_seaweed(r);
 
-    vector<int> p1(n, -1), p2(n, -1), chk1(n), chk2(n);
-    for(int i = 0; i < ri.size(); i++) p1[ri[i]] = ri[i], chk1[ri[i]] = 1;
-    for(int i = 0; i < li.size(); i++) p2[li[i]] = li[i], chk2[li[i]] = 1;
-    for(int i = 0; i < s1.size(); i++) {
-        if(s1[i] >= 0) {
-            p1[li[i]] = li[s1[i]];
-            chk1[li[s1[i]]] = 1;
-        }
-    }
-    for(int i = 0; i < s2.size(); i++) {
-        if(s2[i] >= 0) {
-            p2[ri[i]] = ri[s2[i]];
-            chk2[ri[s2[i]]] = 1;
-        }
-    }
+    vector<int> p1(n, -1), p2(n, -1);
+    for(int i = 0; i < ri.size(); i++) p1[ri[i]] = ri[i];
+    for(int i = 0; i < li.size(); i++) p2[li[i]] = li[i];
+    for(int i = 0; i < s1.size(); i++) if(s1[i] >= 0) p1[li[i]] = li[s1[i]];
+    for(int i = 0; i < s2.size(); i++) if(s2[i] >= 0) p2[ri[i]] = ri[s2[i]];
 
-    
+    return sub_perm_unit_monge_multiply(p1, p2);
 }
 
 int main()
 {
     ios_base::sync_with_stdio(false); cin.tie(NULL);
     cin >> n;
-    for(int i = 0; i < n; i++) {
-        cin >> a[i]; a[i]--;
-    }
+    vector<int> ra(n);
     for(int i = 0; i < n; i++) {
         int x; cin >> x;
-        rb[x-1] = i;
+        ra[x] = i;
     }
 
-    unit_monge_multiply(0, n, 0);
-    for(int i = 0; i < n; i++) cout << c[i] + 1 << " ";
+    auto s = make_seaweed(ra);
+
+    for(int i = 0; i < s.size(); i++) cout << s[i] << " ";
 }
